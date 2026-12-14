@@ -4,7 +4,7 @@ const API_URL = `${SERVER_URL}/status`;
 const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 const statusUrl = isLocal
   ? '/api/status'
-  : `https://api.allorigins.win/raw?url=${encodeURIComponent(API_URL)}`;
+  : `https://proxy.cors.dev/${API_URL}`;
 const REFRESH_INTERVAL = 5000;
 
 // Элементы
@@ -36,7 +36,10 @@ function updateRoundStart(value) {
 
 async function fetchServerStatus() {
   try {
-    const response = await fetch(statusUrl, { signal: AbortSignal.timeout(4500) });
+    const response = await fetch(statusUrl, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500)
+    });
 
     if (!response.ok)
       throw new Error(`HTTP ${response.status}`);
@@ -115,9 +118,14 @@ async function updateFooter() {
 }
 // FOOTER-End
 
-// Запуск
-document.addEventListener('DOMContentLoaded', () => {
+function startSite() {
   fetchServerStatus();
-  updateFooter()
+  updateFooter();
   setInterval(fetchServerStatus, REFRESH_INTERVAL);
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startSite, { once: true });
+} else {
+  startSite();
+}

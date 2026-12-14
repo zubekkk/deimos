@@ -10,7 +10,15 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
-	<link rel="stylesheet" href="style.css">
+	<script>
+		const pageVersion = Date.now();
+		const siteStyles = document.createElement('link');
+		siteStyles.rel = 'stylesheet';
+		siteStyles.setAttribute('blocking', 'render');
+		siteStyles.href = `style.css?v=${pageVersion}`;
+		document.head.appendChild(siteStyles);
+	</script>
+	<noscript><link rel="stylesheet" href="style.css"></noscript>
 	<link rel="icon" href="./deimos.png" type="image/png">
 </head>
 <body id="title">
@@ -263,6 +271,10 @@
 			createSnowfield('snow3', 15, 60, 12, 'rgba(255, 255, 255, 0.4)');
 		});
 	</script>
-	<script src="script.js"></script>
+	<script>
+		const siteScript = document.createElement('script');
+		siteScript.src = `script.js?v=${pageVersion}`;
+		document.body.appendChild(siteScript);
+	</script>
 </body>
 </html>
