@@ -1,6 +1,10 @@
 // API FETCH-Start
-const SERVER_IP = '185.97.255.17:1216'; // Deimos
-const API_URL = `http://${SERVER_IP}/status`;
+const SERVER_URL = 'https://f3.deadspace14.net';
+const API_URL = `${SERVER_URL}/status`;
+const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const statusUrl = isLocal
+  ? '/api/status'
+  : `https://api.allorigins.win/raw?url=${encodeURIComponent(API_URL)}`;
 const REFRESH_INTERVAL = 5000;
 
 // Элементы
@@ -8,32 +12,43 @@ const playersCount = document.getElementById('players-current');
 const serverStatus = document.getElementById('server-status');
 const serverRound = document.getElementById('server-round');
 const serverMap = document.getElementById('server-map');
-const serverIp = document.getElementById('server-ip');
 const serverPreset = document.getElementById('server-preset');
+
+const roundStart = document.getElementById('server-round-start');
+const moscowTime = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow',
+  dateStyle: 'short',
+  timeStyle: 'short'
+});
+
+function updateRoundStart(value) {
+  const start = typeof value === 'string' ? new Date(value) : new Date(NaN);
+
+  if (Number.isNaN(start.getTime())) {
+    roundStart.textContent = '—';
+    roundStart.removeAttribute('datetime');
+    return;
+  }
+
+  roundStart.dateTime = start.toISOString();
+  roundStart.textContent = moscowTime.format(start);
+}
 
 async function fetchServerStatus() {
   try {
-    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(API_URL)}`;
-    const response = await fetch(proxyUrl, {
-      method: 'GET'
-    });
+    const response = await fetch(statusUrl, { signal: AbortSignal.timeout(4500) });
 
     if (!response.ok)
       throw new Error(`HTTP ${response.status}`);
 
-    const data = await response.json();
-
-    if (!data.contents)
-      throw new Error('Нет полученной информации от прокси');
-
-    const serverData = JSON.parse(data.contents);
+    const serverData = await response.json();
 
     // Обновляем интерфейс
     playersCount.textContent = `${serverData.players} из ${serverData.soft_max_players}` || '—';
-    serverRound.textContent = serverData.round_id || '—';
+    serverRound.textContent = serverData.round_id ?? '—';
+    updateRoundStart(serverData.round_start_time);
     serverMap.textContent = serverData.map || '—';
     serverPreset.textContent = serverData.preset || '—';
-    serverIp.textContent = SERVER_IP;
     serverStatus.textContent = 'Онлайн';
     serverStatus.style.color = '#03da39';
 
@@ -46,9 +61,9 @@ async function fetchServerStatus() {
 function updateOfflineState() {
   playersCount.textContent = '—';
   serverRound.textContent = '—';
+  updateRoundStart();
   serverMap.textContent = '—';
   serverPreset.textContent = '—';
-  serverIp.textContent = SERVER_IP;
   serverStatus.textContent = 'Недоступен';
   serverStatus.style.color = '#eb2e51';
 }
